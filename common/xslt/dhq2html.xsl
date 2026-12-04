@@ -22,18 +22,18 @@
     <xsl:param name="context"/>
     <xsl:param name="docurl"/>
     <!--
-	For creating the base URL we want (per Simon Wiles’ comment of
-	2025-08-22 on GitHub issue discussing these URLs[1]) just
-	"https://dhq.digitalhumanities.org/". I have to admit that at
-	the moment I do not understand what $context is supposed to be
-	or how it gets to this routine. But I have tested, and every
-	single time this routine is called when running `ant
-	generateSite` it is called with $context set to "dhq". Thus I
-	am setting the base URL without reference to this
-	parameter. If I understood what was going on better I might at
-	least remove the code that sends an unused parameter in, or
-	perhaps do something more intelligent with it. —Syd, 2025-10-12
-	[1] https://github.com/Digital-Humanities-Quarterly/dhq-journal/issues/118#issuecomment-3214973810
+        For creating the base URL we want (per Simon Wiles’ comment of
+        2025-08-22 on GitHub issue discussing these URLs[1]) just
+        "https://dhq.digitalhumanities.org/". I have to admit that at
+        the moment I do not understand what $context is supposed to be
+        or how it gets to this routine. But I have tested, and every
+        single time this routine is called when running `ant
+        generateSite` it is called with $context set to "dhq". Thus I
+        am setting the base URL without reference to this
+        parameter. If I understood what was going on better I might at
+        least remove the code that sends an unused parameter in, or
+        perhaps do something more intelligent with it. —Syd, 2025-10-12
+        [1] https://github.com/Digital-Humanities-Quarterly/dhq-journal/issues/118#issuecomment-3214973810
     -->
     <xsl:param name="baseurl" select="'https://dhq.digitalhumanities.org/'"/>
     <xsl:param name="vol" select="/tei:TEI/tei:teiHeader/tei:fileDesc/tei:publicationStmt/tei:idno[@type eq 'volume']!normalize-space(.)"/>
@@ -250,17 +250,15 @@
           </xsl:choose>
         </a>
         <xsl:text>&#x0A;|&#x0A;</xsl:text>
-        <a rel="external">
-          <!-- 2024-06, Ash: Changed this to a relative link. Currently (oddly), 
-            article XML is stored in the directory above this article's HTML. -->
-          <xsl:attribute name="href" select="concat('../',$id,'.xml')"/>
-          <xsl:text>XML</xsl:text>
-        </a>
+        <!-- 2024-06, Ash: Changed the following to a relative
+             link. Currently (oddly), article XML is stored in the
+             directory above this article's HTML. -->
+        <a href="{concat('../',$id,'.xml')}">XML</a>
         <xsl:text>&#x0A;|&#x0A;</xsl:text>
-        <a rel="external">
-          <xsl:attribute name="href">
-            <xsl:value-of select="concat($static_server,$static_pdf_directory,'/',$id,'.pdf')"/>
-          </xsl:attribute>
+        <a href="{concat($static_server,$static_pdf_directory,'/',$id,'.pdf')}">
+          <xsl:if test="dhq:absolute( $static_server )">
+            <xsl:attribute name="rel" select="'external'"/>
+          </xsl:if>
           <xsl:text>PDF</xsl:text>
         </a>
         <xsl:text>&#x0A;|&#x0A;</xsl:text>
@@ -451,10 +449,7 @@
               </xsl:choose>
             </a>
             <xsl:text>&#x0A;|&#x0A;</xsl:text>
-            <a rel="external">
-              <xsl:attribute name="href" select="concat($path_to_home,'/vol/',$vol_no_zeroes,'/',$issue,'/',$id,'.xml')"/>
-              <xsl:text>XML</xsl:text>
-            </a>
+            <a href="{concat($path_to_home,'/vol/',$vol_no_zeroes,'/',$issue,'/',$id,'.xml')}">XML</a>
             <!--
                 |&#x0A;
                 <a href="#" onclick="javascript:window.print();" title="Click for print friendly version">Print Article</a>
@@ -504,7 +499,7 @@
     <xsl:template match="tei:teiHeader/tei:fileDesc/tei:titleStmt/dhq:authorInfo">
         <xsl:variable name="bios" select="dhq:personInfo2ID(.)"/>
         <div class="author">
-          <a rel="external">
+          <a>
             <xsl:choose>
               <xsl:when test="$published">
                 <xsl:attribute name="href" select="$bioFile||'#'||$bios"/>
@@ -518,21 +513,21 @@
             </xsl:choose>
             <xsl:apply-templates select="dhq:author_name"/>
           </a>
-	  <xsl:apply-templates select="tei:email" mode="author"/>
-	  <xsl:apply-templates select="dhq:affiliation"/>
-	  <xsl:apply-templates select="tei:idno[@type='ORCID']"/>
+          <xsl:apply-templates select="tei:email" mode="author"/>
+          <xsl:apply-templates select="dhq:affiliation"/>
+          <xsl:apply-templates select="tei:idno[@type='ORCID']"/>
         </div>
     </xsl:template>
 
     <!--
-	Note that (at least for now) there are *no* other <respStmt>s
-	to be processed, they are *all* xml:id="AI_trans_info_[LANGCODE]".
+        Note that (at least for now) there are *no* other <respStmt>s
+        to be processed, they are *all* xml:id="AI_trans_info_[LANGCODE]".
     -->
     <xsl:template match="tei:teiHeader/tei:fileDesc/tei:titleStmt/tei:respStmt[starts-with( @xml:id, 'AI_trans_info') ]">
       <p class="MTinfo" xsl:expand-text="yes">
-	{tei:resp!normalize-space(.)}: machine translation by
-	<xsl:apply-templates select="tei:name"/>
-	<xsl:apply-templates select="tei:note[@type eq 'boilerplate']"/>
+        {tei:resp!normalize-space(.)}: machine translation by
+        <xsl:apply-templates select="tei:name"/>
+        <xsl:apply-templates select="tei:note[@type eq 'boilerplate']"/>
       </p>
     </xsl:template>
 
@@ -554,7 +549,7 @@
         <xsl:variable name="bios" select="dhq:personInfo2ID(.)"/>
         <div class="author">
           <span style="font-style:italic;">Translation: </span>
-          <a rel="external">
+          <a>
             <xsl:choose>
               <xsl:when test="$published">
                 <xsl:attribute name="href" select="concat($bioFile,'#',$bios)"/>
@@ -568,8 +563,8 @@
             </xsl:choose>
             <xsl:apply-templates select="dhq:translator_name"/>
           </a>
-	  <xsl:apply-templates select="tei:email" mode="author"/>
-	  <xsl:apply-templates select="dhq:affiliation"/>
+          <xsl:apply-templates select="tei:email" mode="author"/>
+          <xsl:apply-templates select="dhq:affiliation"/>
         </div>
     </xsl:template>
 
@@ -585,7 +580,7 @@
       <xsl:text>&gt;</xsl:text>
       <xsl:if test="../dhq:affiliation | ../tei:idno[ @type eq 'ORCID']">
         <xsl:text>,&#xA0;</xsl:text>
-      </xsl:if>	
+      </xsl:if> 
     </xsl:template>
 
     <!-- Make sure the blank abstracts do not appear -->
@@ -965,7 +960,10 @@
         </object>
       </xsl:when>
       <xsl:when test="ancestor::tei:p or parent::tei:cell">
-        <a href="{@url}" rel="external">
+        <a href="{@url}">
+          <xsl:if test="dhq:absolute( @url )">
+            <xsl:attribute name="rel" select="'external'"/>
+          </xsl:if>
           <xsl:call-template name="createImgTag">
             <xsl:with-param name="url" select="@url"/>
             <xsl:with-param name="style" select="@style"/>
@@ -973,15 +971,19 @@
           </xsl:call-template>
         </a>
       </xsl:when>
-      <xsl:otherwise><div class="ptext">
-        <a href="{@url}" rel="external">
-          <xsl:call-template name="createImgTag">
-            <xsl:with-param name="url" select="@url"/>
-            <xsl:with-param name="style" select="@style"/>
-            <xsl:with-param name="altText" select="../tei:figDesc/text()"/>
-          </xsl:call-template>
-        </a>
-      </div>
+      <xsl:otherwise>
+        <div class="ptext">
+          <a href="{@url}">
+            <xsl:if test="dhq:absolute( @url )">
+              <xsl:attribute name="rel" select="'external'"/>
+            </xsl:if>
+            <xsl:call-template name="createImgTag">
+              <xsl:with-param name="url" select="@url"/>
+              <xsl:with-param name="style" select="@style"/>
+              <xsl:with-param name="altText" select="../tei:figDesc/text()"/>
+            </xsl:call-template>
+          </a>
+        </div>
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
@@ -1636,20 +1638,20 @@
           </xsl:choose>
         </xsl:when>
         <xsl:otherwise>
-	  <!--
-	      Following conditional inserts a non-breaking space iff
-	      we are a descendant of <cit> AND we are not immediately
-	      following whitespace already.
-	      Personally, I think it may make sense to drop the <cit>
-	      requirement, in that if there is no preceding
-	      whitespace, we want some, whether or not we are in a
-	      <cit>, no? —Syd, 2026-01-11
-	  -->
+          <!--
+              Following conditional inserts a non-breaking space iff
+              we are a descendant of <cit> AND we are not immediately
+              following whitespace already.
+              Personally, I think it may make sense to drop the <cit>
+              requirement, in that if there is no preceding
+              whitespace, we want some, whether or not we are in a
+              <cit>, no? —Syd, 2026-01-11
+          -->
           <xsl:if test="ancestor::tei:cit
-			and
-			not( preceding-sibling::node()[1][ self::text()[ matches( ., '\s$') ] ] )">
-	    <xsl:text>&#xA0;</xsl:text>
-	  </xsl:if>
+                        and
+                        not( preceding-sibling::node()[1][ self::text()[ matches( ., '\s$') ] ] )">
+            <xsl:text>&#xA0;</xsl:text>
+          </xsl:if>
           <xsl:choose>
             <xsl:when test="key('element-by-id', substring-after(@target, '#'))">
               <xsl:apply-templates select="key('element-by-id', substring-after(@target, '#'))" mode="generated-reference">
@@ -1896,20 +1898,27 @@
     </xsl:template>
     
     <!-- Given a <dhq:authorInfo> or a <dhq:translatorInfo> as an
-	 argument, return a string suitable for use as an ID. -->
+         argument, return a string suitable for use as an ID. -->
     <xsl:function name="dhq:personInfo2ID" as="xs:string">
-      <xsl:param name="info"/> 	<!-- a <dhq:authorInfo> or <dhq:translator -->
+      <xsl:param name="info"/>  <!-- a <dhq:authorInfo> or <dhq:translator -->
       <!-- The following works because we will never have both an
            <author_name> and a <translator_name>.  -->
       <xsl:variable name="family" select="normalize-space( $info/dhq:author_name/dhq:family | $info/dhq:translator_name/dhq:family )"/>
       <xsl:variable name="rest_of_name" select="string-join( $info/dhq:author_name/text() | $info/dhq:translator_name/text(), '')
-						=>
-						normalize-space()
-						=>
-						replace('\s', '_')"/>
+                                                =>
+                                                normalize-space()
+                                                =>
+                                                replace('\s', '_')"/>
       <xsl:sequence select="lower-case( $family||'_'||$rest_of_name )"/>
     </xsl:function>
-    
+
+    <!-- Is this URI relative or absolute? -->
+    <xsl:function name="dhq:absolute" as="xs:boolean">
+      <xsl:param name="uri" as="xs:string"/> <!-- actually, a URI -->
+      <xsl:sequence select="matches( $uri, '^[A-Za-z][A-Za-z0-9+.-]*:')
+                            and
+                            not( matches( $uri, '^file:') )"/>
+    </xsl:function>
     
     <!-- 'scrubbing' mode removes whitespace-only text nodes
          appearing first and last in their parent, to be used
@@ -1938,13 +1947,13 @@
         <xsl:message select="'debug doi: '||$doi||' ≠ '||.||'!  for='||$id"/>
       </xsl:if>
       <xsl:choose>
-	<xsl:when test="not( $doi )"/>
-	<xsl:when test="matches( $doiURL, 'pending$','i')">
+        <xsl:when test="not( $doi )"/>
+        <xsl:when test="matches( $doiURL, 'pending$','i')">
           <p>DOI: pending</p>
-	</xsl:when>
-	<xsl:otherwise>
-	  <p>DOI: <a href="{$doiURL}"><xsl:sequence select="$doiURL"/></a></p>
-	</xsl:otherwise>
+        </xsl:when>
+        <xsl:otherwise>
+          <p>DOI: <a href="{$doiURL}"><xsl:sequence select="$doiURL"/></a></p>
+        </xsl:otherwise>
       </xsl:choose>
     </xsl:template>
     
