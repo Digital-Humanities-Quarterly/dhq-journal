@@ -256,9 +256,7 @@
         <a href="{concat('../',$id,'.xml')}">XML</a>
         <xsl:text>&#x0A;|&#x0A;</xsl:text>
         <a href="{concat($static_server,$static_pdf_directory,'/',$id,'.pdf')}">
-          <xsl:if test="matches( $static_server, '^[A-Za-z][A-Za-z0-9+.-]*:')
-                        and
-                        not( matches( $static_server, '^(localhost|file):') )">
+          <xsl:if test="dhq:absolute( $static_server )">
             <xsl:attribute name="rel" select="'external'"/>
           </xsl:if>
           <xsl:text>PDF</xsl:text>
@@ -963,9 +961,7 @@
       </xsl:when>
       <xsl:when test="ancestor::tei:p or parent::tei:cell">
         <a href="{@url}">
-          <xsl:if test="matches( @url, '^[A-Za-z][A-Za-z0-9+.-]*:')
-                        and
-                        not( matches( $static_server, '^(localhost|file):') )">
+          <xsl:if test="dhq:absolute( @url )">
             <xsl:attribute name="rel" select="'external'"/>
           </xsl:if>
           <xsl:call-template name="createImgTag">
@@ -978,9 +974,7 @@
       <xsl:otherwise>
         <div class="ptext">
           <a href="{@url}">
-            <xsl:if test="matches( @url, '^[A-Za-z][A-Za-z0-9+.-]*:')
-                          and
-                          not( matches( $static_server, '^(localhost|file):') )">
+            <xsl:if test="dhq:absolute( @url )">
               <xsl:attribute name="rel" select="'external'"/>
             </xsl:if>
             <xsl:call-template name="createImgTag">
@@ -1917,7 +1911,14 @@
                                                 replace('\s', '_')"/>
       <xsl:sequence select="lower-case( $family||'_'||$rest_of_name )"/>
     </xsl:function>
-    
+
+    <!-- Is this URI relative or absolute? -->
+    <xsl:function name="dhq:absolute" as="xs:boolean">
+      <xsl:param name="uri" as="xs:string"/> <!-- actually, a URI -->
+      <xsl:sequence select="matches( $uri, '^[A-Za-z][A-Za-z0-9+.-]*:')
+                            and
+                            not( matches( $uri, '^file:') )"/>
+    </xsl:function>
     
     <!-- 'scrubbing' mode removes whitespace-only text nodes
          appearing first and last in their parent, to be used
