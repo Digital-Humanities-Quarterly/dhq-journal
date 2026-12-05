@@ -82,7 +82,7 @@
         <div class="author">
             <!-- 2024-06: Ash changed this to a relative link. The bios page for the Internal Preview 
               site is in the directory above this article's. -->
-            <a rel="external">
+            <a>
                 <xsl:attribute name="href" select="concat('../bios.html','#',$bios)"/>
                 <xsl:apply-templates select="dhq:author_name"/>
             </a>
