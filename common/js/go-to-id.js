@@ -1,7 +1,4 @@
 (() => {
-  // Prefer an absolute path so it works no matter where the page sits.
-  const INDEX_URL = "articles.json";
-
   function $(id) {
     return document.getElementById(id);
   }
@@ -27,41 +24,27 @@ function normalizeId(input) {
   return id.padStart(6, "0");
 }
 
-  async function loadIndex() {
-    // Cache within the session so repeated lookups are fast.
-    const cached = sessionStorage.getItem("goToIdIndex");
-    if (cached) return JSON.parse(cached);
-
-    const res = await fetch(INDEX_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error(`Failed to load ${INDEX_URL} (${res.status})`);
-    const data = await res.json();
-    sessionStorage.setItem("goToIdIndex", JSON.stringify(data));
-    return data;
-  }
-
-  async function go(id) {
+  function go(id) {
     id = normalizeId(id);
     if (!id) {
       setMsg("Enter an article ID.");
       return;
     }
 
-    try {
-      setMsg("Looking up…");
-      const index = await loadIndex();
-      const url = index[id];
-
-      if (!url) {
-        setMsg(`No entry found for ID ${id}.`);
-        return;
-      }
-
-      // url is expected to be a site-root-relative path like "/vol/19/3/000802/000802.html"
-      window.location.assign(url);
-    } catch (e) {
-      console.error(e);
-      setMsg(`Error: ${e.message}`);
+    const index = window.dhqArticleIndex;
+    if (!index) {
+      setMsg("The article index could not be loaded.");
+      return;
     }
+
+    const url = index[id];
+    if (!url) {
+      setMsg(`No entry found for ID ${id}.`);
+      return;
+    }
+
+    // Resolve the vol/... path relative to go.html.
+    window.location.assign(url);
   }
 
   function wireUp() {
